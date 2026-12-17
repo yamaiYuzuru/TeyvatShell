@@ -72,7 +72,7 @@ Regions 0–7 correspond to Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan,
 |---|---|
 | teyvat/shell.qml | Screen variants, layer surfaces, focus, toast and wallpaper |
 | teyvat/Hub.qml | Shared state, IPC, desktop entries, clock, MPRIS and notifications |
-| teyvat/Palette.qml | Regional tokens and motifs |
+| teyvat/TeyvatPalette.qml | Regional tokens and motifs |
 | teyvat/Bar.qml, Chip.qml | Adaptive navigation and reusable buttons |
 | teyvat/DrawerPane.qml | Lazy page components, search, calendar and settings |
 | teyvat/backend.py | Async command allowlist, metrics and preference storage |

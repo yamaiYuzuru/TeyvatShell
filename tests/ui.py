@@ -10,16 +10,16 @@ app=QGuiApplication([])
 engine=QQmlApplicationEngine()
 errors=[]
 qInstallMessageHandler(lambda level,ctx,msg:errors.append(msg))
+# Match Hub.qml implicit sibling resolution. An explicit import hides QtQuick name collisions.
 engine.loadData(b"""
 import QtQuick
-import "../teyvat"
 Window {
     id:w
     visible:true
     width:1280; height:720
     property string page:"Apps"
     property int region:0
-    property Palette theme: Palette {region:w.region}
+    property TeyvatPalette theme: TeyvatPalette {region:w.region}
     property var settings:({motion:false,region:0,compact:false,opacity:92,dnd:false,wallpaper:""})
     property var metrics:({images:[],light:40,volume:32})
     property var apps:[{name:"Terminal",icon:""}]
@@ -33,7 +33,7 @@ Window {
     Bar { width:w.width; height:42; hub:w; activeId:1; occupied:[1,3]; outputName:"test" }
     DrawerPane { y:50; width:440; height:w.height-60; hub:w }
 }
-""",QUrl.fromLocalFile(str(Path(__file__).resolve().with_name('test.qml'))))
+""",QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "teyvat" / "test.qml")))
 if engine.rootObjects():
     win=engine.rootObjects()[0]
     for i,page in enumerate('Apps Control Journal Media Calendar Wallpapers Settings Power'.split()):

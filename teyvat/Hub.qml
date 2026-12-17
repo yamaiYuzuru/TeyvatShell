@@ -7,7 +7,7 @@ import Quickshell.Services.Notifications
 
 Scope {
     id: hub
-    property Palette theme: Palette {
+    property TeyvatPalette theme: TeyvatPalette {
         region: hub.settings.region
     }
     property var settings: ({
