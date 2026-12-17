@@ -17,7 +17,7 @@ dest=$base/quickshell/teyvat
 mkdir -p "$base/quickshell" "$base/teyvatshell"
 stage=$(mktemp -d "$base/quickshell/.teyvat.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-cp teyvat/*.qml teyvat/backend.py teyvat/lock.conf LICENSE "$stage/"
+cp teyvat/*.qml teyvat/backend.py teyvat/switch.py teyvat/lock.conf LICENSE "$stage/"
 touch "$stage/.teyvat-install"
 if [[ -e $dest || -L $dest ]]; then
     [[ -f $dest/.teyvat-install && ! -L $dest ]] || { echo "Unmanaged $dest, refusing replacement"; exit 1; }

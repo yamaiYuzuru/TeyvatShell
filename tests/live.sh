@@ -4,7 +4,7 @@ set -euo pipefail
 hyprctl monitors
 qs -c teyvat ipc call teyvat close
 trap 'qs -c teyvat ipc call teyvat close' EXIT
-for page in Apps Control Media Calendar Settings Wallpapers Journal Power; do
+for page in Home Widgets Apps Control Media Calendar Settings Wallpapers Journal Power; do
     echo "$page"
     qs -c teyvat ipc call teyvat open "$page"
     sleep 2

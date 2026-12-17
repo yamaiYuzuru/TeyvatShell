@@ -27,7 +27,7 @@ Rectangle {
         spacing: 4
         Key {
             text: bar.hub.theme.glyph + (bar.width > 980 ? "  " + bar.hub.theme.name : "")
-            tab: "Apps"
+            tab: "Home"
         }
         Repeater {
             model: bar.width < 570 ? 0 : 7

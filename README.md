@@ -1,8 +1,8 @@
 # TeyvatShell
 
-A Quickshell desktop for Arch Linux and Hyprland. The bar opens a shared drawer with eight pages. Each connected output has its own bar and wallpaper surface. Only the selected output takes keyboard focus when a drawer opens.
+A Quickshell desktop for Arch Linux and Hyprland. The bar opens a phone with a home screen and nine tools. Each connected output has its own bar and wallpaper surface. Only the selected output takes keyboard focus when the phone opens.
 
-**Validation status** – Qt 6.12.1 rendered the bar and all drawer pages offscreen with test inputs. The Linux backend was exercised separately. No live Arch, Quickshell, Hyprland, D-Bus or Hyprlock session was available for end-to-end testing. Treat this as a release candidate. Keep your existing desktop launch command and lock binding until you have tested the replacement.
+**Validation status** – Qt 6.12.1 rendered the bar, phone and widget cards offscreen with test inputs. The Linux backend was exercised separately. No live Arch, Quickshell, Hyprland, D-Bus or Hyprlock session was available for end-to-end testing. Treat this as a release candidate. Keep your existing desktop launch command and lock binding until you have tested the replacement.
 
 ## Install
 
@@ -35,13 +35,33 @@ Standard Arch base tools, Bash, pacman, a user D-Bus session and a working polki
 
 ## Daily use
 
-- Choose the regional emblem for Apps. Type a name, use the arrow keys and press Enter. Escape or a click on the dimmed background closes the drawer.
-- The seven colored symbols switch workspaces 1 through 7. Dim symbols indicate absent workspaces. Additional active IDs appear as numbers. The bar hides lower-priority controls at narrow logical widths. All pages remain accessible from the drawer.
+- Click the regional emblem or bottom clock to raise the phone. The bottom handle returns home and closes the phone from home. Choose Apps to search. Type a name, use the arrow keys and press Enter. Escape or a click on the dimmed background closes the phone.
+- The seven colored symbols switch workspaces 1 through 7. Dim symbols indicate absent workspaces. Additional active IDs appear as numbers. The bar hides lower-priority controls at narrow logical widths. All pages remain accessible from the phone.
 - Control exposes radio toggles, connection profiles, pairing, mixer, mute, microphone, volume and backlight. NetworkManager, BlueZ and the PipeWire user services must already be running. Use your existing network applet or nmtui to join new networks if needed.
 - Journal keeps up to 80 active notifications in memory. Positive expiry requests and transient alerts expire. Do not disturb suppresses notification banners. Sound and brightness changes still display an OSD. Media follows the playing MPRIS client, falling back to the first client.
 - Use the clock for Calendar. The month name resets to today. Wallpapers scans the top level of ~/Pictures/Wallpapers for PNG, JPEG and WebP files on entry. Choose an image to apply it to every output. Release background removes TeyvatShell's wallpaper surface.
 - Power requires a second click for session changes except Lock. Lock runs Hyprlock with lock.conf. Test unlocking on every monitor before relying on it. Suspend calls systemctl directly. **Suspend does not itself lock the session.** Configure your own before-sleep lock policy in Hypridle or lock manually first.
 - Settings changes the theme immediately. The constellation geometry, regional symbol, gradients, text accents and selected controls share one palette. Hyprlock uses a separate fixed navy and gold style.
+
+### Switching shells
+
+Open **Home → Switch desktop** or **Settings → Switch desktop**. The chooser also runs independently from a terminal in Hyprland, even with no other shell running.
+
+```bash
+qs -p "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/teyvat/Switcher.qml"
+```
+
+For access from all three modes you can optionally add this binding to your active Hyprland Lua config. Check for shortcut conflicts first.
+
+```lua
+hl.bind("SUPER + SHIFT + F12", hl.dsp.exec_cmd("qs -p " .. (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/quickshell/teyvat/Switcher.qml"))
+```
+
+TeyvatShell and SekaiPop both run on Hyprland. **Hyprland only** stops these two shells on the current display. Windows and compositor settings stay in place. Keep a working terminal shortcut. This does not change autostart, stop external services, or replace a Hyprland profile. A supervisor configured to restart a shell can bring it back. SekaiPop must already exist in quickshell/sekaipop. Each switch checks the config first and targets matching Quickshell instance IDs. If the new process exits during the initial check the helper attempts to restart the previous shell. Later crashes are outside this check. See $XDG_RUNTIME_DIR/teyvat-switch.log. The switcher cannot repair a Quickshell build mismatch.
+
+### Widgets
+
+Select **Home → Widgets** on the output you want to configure. The clock starts enabled. Toggle the calendar, media controls, system readings, notes or photo. Choose **Move and resize widgets**, drag a card by its background and use −, + or ×. Click **Finish editing** at the bottom. Reset restores the default layout on just this output. Positions are relative to the available space. The layout is stored under `layouts` by output name. Notes and the selected photo are shared across outputs. Use **Save note** to persist text in plain JSON under `memo` and choose a gallery image for `photo`. A fullscreen or tiled application can cover desktop widgets.
 
 ### IPC and optional integration
 
@@ -54,7 +74,7 @@ qs -c teyvat ipc call teyvat close
 qs -c teyvat ipc call teyvat lock
 ```
 
-Open toggles the named page on the focused output. Names are case-sensitive. Use Apps, Control, Journal, Media, Calendar, Wallpapers, Settings or Power. For autostart use the command `qs -c teyvat` in your chosen session launcher after testing.
+Open toggles the named page on the focused output. Names are case-sensitive. Use Home, Widgets, Apps, Control, Journal, Media, Calendar, Wallpapers, Settings or Power. For autostart use the command `qs -c teyvat` in your chosen session launcher after testing.
 
 ### Configuration
 
@@ -74,7 +94,9 @@ Regions 0–7 correspond to Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan,
 | teyvat/Hub.qml | Shared state, IPC, desktop entries, clock, MPRIS and notifications |
 | teyvat/TeyvatPalette.qml | Regional tokens and motifs |
 | teyvat/Bar.qml, Chip.qml | Adaptive navigation and reusable buttons |
-| teyvat/DrawerPane.qml | Lazy page components, search, calendar and settings |
+| teyvat/Switcher.qml, switch.py | Standalone session chooser and guarded switch helper |
+| teyvat/DesktopCards.qml | Draggable, resizable desktop cards |
+| teyvat/Phone.qml, DrawerPane.qml | Lazy page components, search, calendar and settings |
 | teyvat/backend.py | Async command allowlist, metrics and preference storage |
 | teyvat/lock.conf | Hyprlock appearance |
 | deps.sh, install.sh, uninstall.sh | Package checks and reversible deployment |
@@ -86,13 +108,14 @@ The helper exchanges newline-delimited JSON over private process pipes. Requests
 
 ```bash
 python tests/backend.py
+python tests/switch.py
 python tests/ui.py
 bash tests/install.sh
 # With the installed shell already running in Hyprland
 bash tests/live.sh
 ```
 
-The installer test uses temporary directories and simulated package commands. The Qt test supplies isolated fixture data and checks renderability and warnings. The live script opens each page for visual inspection and sends a test notification if possible. It does not activate power actions or test authentication. Check the following manually before enabling autostart.
+The switch test simulates Quickshell instance discovery, stopping, startup and rollback. The installer test uses temporary directories and simulated package commands. The Qt test supplies isolated fixture data and checks renderability and warnings. The live script opens each page for visual inspection and sends a test notification if possible. It does not activate power actions or test authentication. Check the following manually before enabling autostart.
 
 1. Read the foreground log while launching apps, switching outputs and unplugging a monitor. Verify workspace focus, fractional scaling and Escape.
 2. Change regional settings and a wallpaper, restart and verify persistence. Test volume keys, microphone, brightness, pairing and network changes with available devices.
@@ -115,7 +138,7 @@ Stop the foreground instance with Ctrl+C. Rerun bash install.sh from the new sou
 
 ## Attribution and scope
 
-[Blapples/SekaiPop](https://github.com/Blapples/SekaiPop) is the primary architectural reference, distributed under GPL-3.0. Reviewed its README, LICENSE, install.sh, sekaipop/shell.qml, services/SettingsService.qml and modules/sekai/quickPanel/QuickPanel.qml. Its screen variants, service ownership of preferences, IPC routes and shared animated phone informed this design. TeyvatShell uses a drawer with opacity transitions and lazy pages. It omits the phone rotation, desktop widget editor, plugin system, EQ and shader pipeline. No upstream implementation files or artwork were vendored.
+[Blapples/SekaiPop](https://github.com/Blapples/SekaiPop) is the primary architectural reference, distributed under GPL-3.0. Reviewed its README, LICENSE, install.sh, sekaipop/shell.qml, services/SettingsService.qml and modules/sekai/quickPanel/QuickPanel.qml. Its screen variants, service ownership of preferences, IPC routes and shared animated phone informed this design. TeyvatShell uses an original sliding phone, a wider settings view and a per-output widget editor. It omits the original 3D rotation, plugin system, EQ and shader pipeline. No upstream implementation files or artwork were vendored.
 
 TeyvatShell is distributed under GPL-3.0-only. See LICENSE. Genshin Impact and its regional names belong to their respective owners. This unofficial fan project has no affiliation with HoYoverse.
 

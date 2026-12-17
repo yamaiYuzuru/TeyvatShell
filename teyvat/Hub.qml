@@ -24,6 +24,12 @@ Scope {
             images: []
         })
     property bool ready: false
+    property string editOutput
+    readonly property var widgetNames: ["Clock", "Calendar", "Media", "System", "Notes", "Photo"]
+    function switcher() {
+        page = "";
+        Quickshell.execDetached(["qs", "-p", decodeURIComponent(Qt.resolvedUrl("Switcher.qml").toString().slice(7))]);
+    }
     property string page
     property string output
     property string banner
@@ -60,7 +66,8 @@ Scope {
         const name = screenName || Hyprland.focusedMonitor?.name || Quickshell.screens[0]?.name || "";
         page = page === tab && output === name ? "" : tab;
         output = name;
-        if (page === "Wallpapers")
+        editOutput = "";
+        if (page === "Wallpapers" || page === "Widgets")
             send("gallery");
     }
     function toast(title, body) {

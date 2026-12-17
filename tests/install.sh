@@ -31,8 +31,12 @@ grep -q 'Mixed Qt versions' "$tmp/log"
 QT_TEST_VERSION=6.12.2 ./install.sh --check
 touch "$XDG_CONFIG_HOME/hypr/original" "$XDG_CONFIG_HOME/quickshell/sekaipop/original"
 ./install.sh
+test -f "$XDG_CONFIG_HOME/quickshell/teyvat/switch.py"
+test -f "$XDG_CONFIG_HOME/quickshell/teyvat/Switcher.qml"
 touch "$XDG_CONFIG_HOME/quickshell/teyvat/custom"
 ./install.sh
+test -f "$XDG_CONFIG_HOME/quickshell/teyvat/switch.py"
+test -f "$XDG_CONFIG_HOME/quickshell/teyvat/Switcher.qml"
 test -f "$XDG_CONFIG_HOME"/teyvatshell/backup.*/teyvat/custom
 ./uninstall.sh
 test ! -e "$XDG_CONFIG_HOME/quickshell/teyvat"

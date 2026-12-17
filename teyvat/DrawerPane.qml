@@ -131,7 +131,7 @@ Rectangle {
                 id: body
                 width: pane.span
                 focus: true
-                sourceComponent: [apps, control, journal, media, calendar, walls, settings, power][pane.pages.indexOf(pane.hub.page)] || null
+                sourceComponent: pane.hub.page === "Widgets" ? widgetsPage : [apps, control, journal, media, calendar, walls, settings, power][pane.pages.indexOf(pane.hub.page)] || null
                 onLoaded: {
                     scroll.contentY = 0;
                     enter.restart();
@@ -477,6 +477,18 @@ Rectangle {
         id: settings
         Stack {
             enabled: pane.hub.ready
+            Flow {
+                width: pane.span
+                spacing: 6
+                ActionChip {
+                    text: "Widgets"
+                    onClicked: pane.hub.show("Widgets", pane.hub.output)
+                }
+                ActionChip {
+                    text: "Switch desktop"
+                    onClicked: pane.hub.switcher()
+                }
+            }
             Heading {
                 text: "Region"
             }
@@ -543,6 +555,111 @@ Rectangle {
                 visible: !!session.pending
                 text: "Cancel"
                 onClicked: session.pending = ""
+            }
+        }
+    }
+    Component {
+        id: widgetsPage
+        Stack {
+            id: editor
+            readonly property var positions: pane.pref.layouts?.[pane.hub.output] || {}
+            Heading {
+                text: "Desktop  ·  " + pane.hub.output
+            }
+            Grid {
+                columns: 2
+                spacing: 6
+                Repeater {
+                    model: pane.hub.widgetNames
+                    ActionChip {
+                        required property int index
+                        required property string modelData
+                        width: (pane.span - 6) / 2
+                        text: modelData
+                        chosen: editor.positions[modelData]?.enabled ?? (index === 0)
+                        onClicked: {
+                            const layouts = Object.assign({}, pane.pref.layouts || {});
+                            const pos = Object.assign({}, editor.positions[modelData] || {}, {
+                                enabled: !chosen
+                            });
+                            layouts[pane.hub.output] = Object.assign({}, editor.positions, {
+                                [modelData]: pos
+                            });
+                            pane.hub.change("layouts", layouts);
+                        }
+                    }
+                }
+            }
+            ActionChip {
+                text: "Move and resize widgets"
+                width: pane.span
+                onClicked: {
+                    pane.hub.editOutput = pane.hub.output;
+                    pane.hub.page = "";
+                }
+            }
+            ActionChip {
+                text: "Reset this display"
+                onClicked: {
+                    const layouts = Object.assign({}, pane.pref.layouts || {});
+                    delete layouts[pane.hub.output];
+                    pane.hub.change("layouts", layouts);
+                }
+            }
+            Heading {
+                text: "Traveler’s notes"
+            }
+            TextArea {
+                id: memo
+                width: pane.span
+                height: 112
+                color: pane.t.ivory
+                wrapMode: TextEdit.Wrap
+                clip: true
+                text: pane.pref.memo || ""
+                background: Rectangle {
+                    color: pane.t.ink
+                    radius: 12
+                }
+            }
+            ActionChip {
+                text: "Save note"
+                onClicked: pane.hub.change("memo", memo.text)
+            }
+            Heading {
+                text: "Photo"
+            }
+            Line {
+                visible: !pane.d.images.length
+                text: "Add images to your wallpaper directory."
+            }
+            GridView {
+                width: pane.span
+                height: 180
+                clip: true
+                cellWidth: width / 3
+                cellHeight: 82
+                model: pane.d.images
+                delegate: Rectangle {
+                    id: photo
+                    required property string modelData
+                    width: pane.span / 3 - 4
+                    height: 78
+                    color: pane.pref.photo === modelData ? pane.t.gold : pane.t.ink
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        clip: true
+                        asynchronous: true
+                        sourceSize.width: 240
+                        fillMode: Image.PreserveAspectCrop
+                        source: photo.modelData
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: pane.hub.change("photo", photo.modelData)
+                    }
+                }
             }
         }
     }
