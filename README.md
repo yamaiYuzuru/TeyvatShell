@@ -19,7 +19,7 @@ qs -c teyvat
 
 Launch in a terminal first. Stop any other notification server and conflicting panel or wallpaper process for the test session. Choose when to stop SekaiPop yourself. No Hyprland config, keybinding, autostart, service state or SekaiPop file is changed by the installer. It refuses to overwrite an unmanaged target. It deploys to $XDG_CONFIG_HOME/quickshell/teyvat (default ~/.config/quickshell/teyvat). Keep this source folder for maintenance.
 
-The package list in deps.sh is used by both checks and installation. Minimum targets are Quickshell 0.2.1, Qt 6.8 and Python 3.11. The checker uses pacman versions, executable checks and qs --version. A passing check cannot establish ABI compatibility or prove that session services are running.
+The package list in deps.sh is used by both checks and installation. Minimum targets are Quickshell 0.2.1, Qt 6.12.1 and Python 3.11. All five Qt packages must share the same upstream version. Different Arch package releases such as 6.12.1-1 and 6.12.1-2 are compatible with this check. For older or mixed versions run `sudo pacman -Syu` and restart the session before reinstalling. The checker uses pacman versions, executable checks and qs --version. A passing check cannot establish ABI compatibility or prove that session services are running.
 
 | Function | Arch packages |
 |---|---|
